@@ -46,6 +46,8 @@
 #include "tal_cli.h"
 #include "tkl_spi.h"
 
+#include "EPD_Config.h"
+
 /**
  * data
  **/
@@ -87,7 +89,9 @@
 /**
  * SPI config
  **/
-#define SPI_ID   TUYA_SPI_NUM_1
+#ifndef SPI_ID
+#define SPI_ID TUYA_SPI_NUM_1
+#endif
 #define SPI_FREQ 4 * 1000 * 1000 // 4M
 
 /*------------------------------------------------------------------------------------------------------*/

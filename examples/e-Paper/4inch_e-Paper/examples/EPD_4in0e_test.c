@@ -30,39 +30,42 @@
 ******************************************************************************/
 #include "EPD_Test.h"
 #include "EPD_4in0e.h"
-// #include "time.h"
+#include "tal_api.h"
+#include "tkl_system.h"
 
 int EPD_test(void)
 {
-    printf("EPD_4IN0E_test Demo\r\n");
+    PR_DEBUG("EPD_4IN0E_test Demo\r\n");
     if (DEV_Module_Init() != 0) {
         return -1;
     }
 
-    printf("e-Paper Init and Clear...\r\n");
+    PR_DEBUG("e-Paper Init and Clear...\r\n");
     EPD_4IN0E_Init();
 
-    // struct timespec start={0,0}, finish={0,0};
-    // clock_gettime(CLOCK_REALTIME, &start);
+    // 使用毫秒计时，输出带三位小数的秒数
+    SYS_TIME_T start_ms = tkl_system_get_millisecond();
     EPD_4IN0E_Clear(EPD_4IN0E_WHITE); // WHITE
-    // clock_gettime(CLOCK_REALTIME, &finish);
-    // printf("%ld S\r\n", finish.tv_sec-start.tv_sec);
-    DEV_Delay_ms(500);
+    SYS_TIME_T end_ms = tkl_system_get_millisecond();
+
+    float duration_s = (end_ms - start_ms) / 1000.0f;
+    PR_DEBUG("EPD_4IN0E_Clear: %.3f s\r\n", duration_s);
+    DEV_Delay_ms(2000);
 
     // Create a new image cache
     UBYTE  *BlackImage;
     UDOUBLE Imagesize =
         ((EPD_4IN0E_WIDTH % 2 == 0) ? (EPD_4IN0E_WIDTH / 2) : (EPD_4IN0E_WIDTH / 2 + 1)) * EPD_4IN0E_HEIGHT;
     if ((BlackImage = (UBYTE *)malloc(Imagesize)) == NULL) {
-        printf("Failed to apply for black memory...\r\n");
+        PR_DEBUG("Failed to apply for black memory...\r\n");
         return -1;
     }
-    printf("Paint_NewImage\r\n");
+    PR_DEBUG("Paint_NewImage\r\n");
     Paint_NewImage(BlackImage, EPD_4IN0E_WIDTH, EPD_4IN0E_HEIGHT, 0, EPD_4IN0E_WHITE);
     // Paint_SetScale(6);
 
-#if 1 // show bmp
-    printf("show bmp1-----------------\r\n");
+#if 0 // show bmp
+    PR_DEBUG("show bmp1-----------------\r\n");
     Paint_SelectImage(BlackImage);
     Paint_Clear(EPD_4IN0E_WHITE);
     // GUI_ReadBmp_RGB_6Color("./pic/02.bmp", 0, 0);
@@ -71,7 +74,7 @@ int EPD_test(void)
 #endif
 
 #if 1 // show bmp
-    printf("show bmp1-----------------\r\n");
+    PR_DEBUG("show bmp1-----------------\r\n");
     EPD_4IN0E_Display(BMP_1);
     DEV_Delay_ms(3000);
 #endif
@@ -80,12 +83,12 @@ int EPD_test(void)
     // Paint_NewImage(BlackImage, EPD_4IN0E_WIDTH, EPD_4IN0E_HEIGHT, 90, EPD_4IN0E_WHITE);
     // Paint_SetScale(6);
     // 1.Select Image
-    printf("SelectImage:BlackImage\r\n");
+    PR_DEBUG("SelectImage:BlackImage\r\n");
     Paint_SelectImage(BlackImage);
     Paint_Clear(EPD_4IN0E_WHITE);
 
     // 2.Drawing on the image
-    printf("Drawing:BlackImage\r\n");
+    PR_DEBUG("Drawing:BlackImage\r\n");
     Paint_DrawPoint(10, 80, EPD_4IN0E_RED, DOT_PIXEL_1X1, DOT_STYLE_DFT);
     Paint_DrawPoint(10, 90, EPD_4IN0E_BLUE, DOT_PIXEL_2X2, DOT_STYLE_DFT);
     Paint_DrawPoint(10, 100, EPD_4IN0E_GREEN, DOT_PIXEL_3X3, DOT_STYLE_DFT);
@@ -97,8 +100,8 @@ int EPD_test(void)
     Paint_DrawCircle(105, 95, 20, EPD_4IN0E_WHITE, DOT_PIXEL_1X1, DRAW_FILL_FULL);
     Paint_DrawLine(85, 95, 125, 95, EPD_4IN0E_YELLOW, DOT_PIXEL_1X1, LINE_STYLE_DOTTED);
     Paint_DrawLine(105, 75, 105, 115, EPD_4IN0E_YELLOW, DOT_PIXEL_1X1, LINE_STYLE_DOTTED);
-    Paint_DrawString_CN(10, 160, "���abc", &Font12CN, EPD_4IN0E_BLACK, EPD_4IN0E_WHITE);
-    Paint_DrawString_CN(10, 180, "΢ѩ����", &Font24CN, EPD_4IN0E_WHITE, EPD_4IN0E_BLACK);
+    Paint_DrawString_CN(10, 160, "���abc", &Font12CN, EPD_4IN0E_BLACK, EPD_4IN0E_WHITE);
+    Paint_DrawString_CN(10, 180, "΢ѩ����", &Font24CN, EPD_4IN0E_WHITE, EPD_4IN0E_BLACK);
     Paint_DrawNum(10, 33, 123456789, &Font12, EPD_4IN0E_BLACK, EPD_4IN0E_WHITE);
     Paint_DrawNum(10, 50, 987654321, &Font16, EPD_4IN0E_WHITE, EPD_4IN0E_BLACK);
     Paint_DrawString_EN(400, 0, "waveshare", &Font16, EPD_4IN0E_BLACK, EPD_4IN0E_WHITE);
@@ -113,21 +116,21 @@ int EPD_test(void)
     Paint_DrawString_EN(150, 120, "hello world", &Font24, EPD_4IN0E_YELLOW, EPD_4IN0E_BLACK);
     Paint_DrawString_EN(150, 180, "hello world", &Font24, EPD_4IN0E_BLACK, EPD_4IN0E_YELLOW);
 
-    printf("EPD_Display\r\n");
+    PR_DEBUG("EPD_Display\r\n");
     EPD_4IN0E_Display(BlackImage);
     DEV_Delay_ms(3000);
 #endif
 
-    printf("Clear...\r\n");
+    PR_DEBUG("Clear...\r\n");
     EPD_4IN0E_Clear(EPD_4IN0E_WHITE);
 
-    printf("Goto Sleep...\r\n");
+    PR_DEBUG("Goto Sleep...\r\n");
     EPD_4IN0E_Sleep();
     free(BlackImage);
     BlackImage = NULL;
     DEV_Delay_ms(2000); // important, at least 2s
     // close 5V
-    printf("close 5V, Module enters 0 power consumption ...\r\n");
+    PR_DEBUG("close 5V, Module enters 0 power consumption ...\r\n");
     DEV_Module_Exit();
 
     return 0;
