@@ -15,7 +15,7 @@ void main(int argc, char *argv[])
     // Initialize the log system
     tal_log_init(TAL_LOG_LEVEL_DEBUG, 1024, (TAL_LOG_OUTPUT_CB)tkl_log_output);
     PR_DEBUG("EPD Test Start\r\n");
-    EPD_test();
+    EPD_test_net();
     PR_DEBUG("EPD Test End\r\n");
 }
 #else
@@ -35,7 +35,9 @@ static void tuya_app_thread(void *arg)
     tal_log_init(TAL_LOG_LEVEL_DEBUG, 1024, (TAL_LOG_OUTPUT_CB)tkl_log_output);
     PR_DEBUG("EPD Test Start\r\n");
 
-    EPD_test();
+    // EPD_test();
+    EPD_test_net();
+    // EPD_test_net_display();
 
     PR_DEBUG("EPD Test End\r\n");
     tal_thread_delete(ty_app_thread);
