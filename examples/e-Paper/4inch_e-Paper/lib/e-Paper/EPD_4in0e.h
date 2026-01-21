@@ -54,4 +54,7 @@ void EPD_4IN0E_Show(void);
 void EPD_4IN0E_Display(UBYTE *Image);
 void EPD_4IN0E_Sleep(void);
 
+// Optimized display function - faster version
+void EPD_4IN0E_Display_Fast(UBYTE *Image);
+
 #endif

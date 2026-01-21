@@ -43,9 +43,9 @@ int EPD_test(void)
     PR_DEBUG("e-Paper Init and Clear...\r\n");
     EPD_4IN0E_Init();
 
-    // 使用毫秒计时，输出带三位小数的秒数
+    // 娴ｈ法鏁ゅВ顐ゎ潡鐠佲剝妞傞敍宀冪翻閸戝搫鐢稉澶夌秴鐏忓繑鏆熼惃鍕潡閺侊拷
     SYS_TIME_T start_ms = tkl_system_get_millisecond();
-    EPD_4IN0E_Clear(EPD_4IN0E_WHITE); // WHITE
+    // EPD_4IN0E_Clear(EPD_4IN0E_WHITE); // WHITE
     SYS_TIME_T end_ms = tkl_system_get_millisecond();
 
     float duration_s = (end_ms - start_ms) / 1000.0f;
@@ -74,18 +74,19 @@ int EPD_test(void)
 #endif
 
 #if 1 // show bmp
-    PR_DEBUG("show bmp1-----------------\r\n");
-    EPD_4IN0E_Display(BMP_1);
-    DEV_Delay_ms(3000);
+    PR_DEBUG("show bmp1 with EPD_4IN0E_Display_Fast: start-----------------\r\n");
+    EPD_4IN0E_Display_Fast(Image6color);
+    PR_DEBUG("show bmp1 with EPD_4IN0E_Display_Fast: end-----------------\r\n");
+    DEV_Delay_ms(60000);
 #endif
 
-#if 1 // Drawing on the image
-    // Paint_NewImage(BlackImage, EPD_4IN0E_WIDTH, EPD_4IN0E_HEIGHT, 90, EPD_4IN0E_WHITE);
-    // Paint_SetScale(6);
+#if 0 // Drawing on the image
+    Paint_NewImage(BlackImage, EPD_4IN0E_WIDTH, EPD_4IN0E_HEIGHT, 90, EPD_4IN0E_WHITE);
+    Paint_SetScale(6);
     // 1.Select Image
     PR_DEBUG("SelectImage:BlackImage\r\n");
     Paint_SelectImage(BlackImage);
-    Paint_Clear(EPD_4IN0E_WHITE);
+    // Paint_Clear(EPD_4IN0E_WHITE);
 
     // 2.Drawing on the image
     PR_DEBUG("Drawing:BlackImage\r\n");
@@ -100,8 +101,8 @@ int EPD_test(void)
     Paint_DrawCircle(105, 95, 20, EPD_4IN0E_WHITE, DOT_PIXEL_1X1, DRAW_FILL_FULL);
     Paint_DrawLine(85, 95, 125, 95, EPD_4IN0E_YELLOW, DOT_PIXEL_1X1, LINE_STYLE_DOTTED);
     Paint_DrawLine(105, 75, 105, 115, EPD_4IN0E_YELLOW, DOT_PIXEL_1X1, LINE_STYLE_DOTTED);
-    Paint_DrawString_CN(10, 160, "���abc", &Font12CN, EPD_4IN0E_BLACK, EPD_4IN0E_WHITE);
-    Paint_DrawString_CN(10, 180, "΢ѩ����", &Font24CN, EPD_4IN0E_WHITE, EPD_4IN0E_BLACK);
+    Paint_DrawString_CN(10, 160, "你好，世界！", &Font12CN, EPD_4IN0E_BLACK, EPD_4IN0E_WHITE);
+    Paint_DrawString_CN(10, 180, "很好很强大！", &Font24CN, EPD_4IN0E_WHITE, EPD_4IN0E_BLACK);
     Paint_DrawNum(10, 33, 123456789, &Font12, EPD_4IN0E_BLACK, EPD_4IN0E_WHITE);
     Paint_DrawNum(10, 50, 987654321, &Font16, EPD_4IN0E_WHITE, EPD_4IN0E_BLACK);
     Paint_DrawString_EN(400, 0, "waveshare", &Font16, EPD_4IN0E_BLACK, EPD_4IN0E_WHITE);
@@ -118,11 +119,13 @@ int EPD_test(void)
 
     PR_DEBUG("EPD_Display\r\n");
     EPD_4IN0E_Display(BlackImage);
-    DEV_Delay_ms(3000);
+    DEV_Delay_ms(30000);
 #endif
 
+#if 0
     PR_DEBUG("Clear...\r\n");
     EPD_4IN0E_Clear(EPD_4IN0E_WHITE);
+#endif
 
     PR_DEBUG("Goto Sleep...\r\n");
     EPD_4IN0E_Sleep();

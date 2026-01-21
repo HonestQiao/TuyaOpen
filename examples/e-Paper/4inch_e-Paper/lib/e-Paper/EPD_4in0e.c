@@ -283,6 +283,84 @@ void EPD_4IN0E_Display(UBYTE *Image)
     EPD_4IN0E_TurnOnDisplay();
 }
 
+/**
+ * Optimized version of ReadBusyH with reduced wait time
+ * 原始ReadBusyH等待时间太长，这里提供优化版本
+ */
+static void EPD_4IN0E_ReadBusyH_Optimized(void)
+{
+    Debug("e-Paper busy H\r\n");
+    UWORD timeout = 0;
+    // 优化：检查间隔从10ms减少到5ms
+    while (!DEV_Digital_Read(EPD_BUSY_PIN)) { // LOW: busy
+        DEV_Delay_ms(5);
+        timeout++;
+        // 优化：添加超时保护（1秒）
+        if (timeout > 200) {
+            Debug("e-Paper busy timeout\r\n");
+            break;
+        }
+    }
+    // 优化：等待时间从100ms减少到50ms
+    DEV_Delay_ms(50);
+    Debug("e-Paper busy H release\r\n");
+}
+
+/**
+ * Optimized version of TurnOnDisplay with reduced wait time
+ * 原始TurnOnDisplay等待时间太长，这里提供优化版本
+ */
+static void EPD_4IN0E_TurnOnDisplay_Optimized(void)
+{
+    EPD_4IN0E_SendCommand(0x04); // POWER_ON
+    EPD_4IN0E_ReadBusyH_Optimized();
+    // 优化：等待时间从200ms减少到100ms
+    DEV_Delay_ms(100);
+
+    // Second setting
+    EPD_4IN0E_SendCommand(0x06);
+    EPD_4IN0E_SendData(0x6F);
+    EPD_4IN0E_SendData(0x1F);
+    EPD_4IN0E_SendData(0x17);
+    EPD_4IN0E_SendData(0x27);
+    // 优化：等待时间从200ms减少到100ms
+    DEV_Delay_ms(100);
+
+    EPD_4IN0E_SendCommand(0x12); // DISPLAY_REFRESH
+    EPD_4IN0E_SendData(0x00);
+    EPD_4IN0E_ReadBusyH_Optimized();
+
+    EPD_4IN0E_SendCommand(0x02); // POWER_OFF
+    EPD_4IN0E_SendData(0X00);
+    EPD_4IN0E_ReadBusyH_Optimized();
+}
+
+/**
+ * Optimized display function with faster refresh
+ * 优化版显示函数，比原版更快
+ */
+void EPD_4IN0E_Display_Fast(UBYTE *Image)
+{
+    UWORD Width, Height;
+    Width  = (EPD_4IN0E_WIDTH % 2 == 0) ? (EPD_4IN0E_WIDTH / 2) : (EPD_4IN0E_WIDTH / 2 + 1);
+    Height = EPD_4IN0E_HEIGHT;
+
+    PR_DEBUG("Using FAST display mode\r\n");
+    EPD_4IN0E_SendCommand(0x10);
+    for (UWORD j = 0; j < Height; j++) {
+        for (UWORD i = 0; i < Width; i++) {
+            EPD_4IN0E_SendData(Image[i + j * Width]);
+        }
+        // 优化：显示进度
+        if (j % 100 == 0) {
+            PR_DEBUG("Fast display progress: %d/%d lines\r\n", j, Height);
+        }
+    }
+    // 使用优化的刷新函数
+    EPD_4IN0E_TurnOnDisplay_Optimized();
+    PR_DEBUG("Fast display completed\r\n");
+}
+
 /******************************************************************************
 function :  Enter sleep mode
 parameter:
